@@ -1,1 +1,251 @@
-
+{
+ "venue": {
+  "name": "Winter reception hall",
+  "cols": 3,
+  "rows": 2,
+  "tables": [
+   {
+    "id": "T01",
+    "capacity": 8,
+    "row": 0,
+    "col": 0,
+    "warmth": 0,
+    "draught": true,
+    "accessible": false
+   },
+   {
+    "id": "T02",
+    "capacity": 8,
+    "row": 0,
+    "col": 1,
+    "warmth": 0.55,
+    "draught": true,
+    "accessible": false
+   },
+   {
+    "id": "T03",
+    "capacity": 8,
+    "row": 0,
+    "col": 2,
+    "warmth": 0,
+    "draught": true,
+    "accessible": false
+   },
+   {
+    "id": "T04",
+    "capacity": 8,
+    "row": 1,
+    "col": 0,
+    "warmth": 0,
+    "draught": true,
+    "accessible": false
+   },
+   {
+    "id": "T05",
+    "capacity": 8,
+    "row": 1,
+    "col": 1,
+    "warmth": 0.55,
+    "draught": false,
+    "accessible": false
+   },
+   {
+    "id": "T06",
+    "capacity": 8,
+    "row": 1,
+    "col": 2,
+    "warmth": 0,
+    "draught": false,
+    "accessible": false
+   }
+  ]
+ },
+ "guests": [
+  {
+   "id": "G001",
+   "name": "Uncle Ramesh Sharma",
+   "familyId": "F-ramesh",
+   "keepApart": [
+    "G004"
+   ]
+  },
+  {
+   "id": "G002",
+   "name": "Aunt Lata Sharma",
+   "familyId": "F-ramesh",
+   "keepApart": []
+  },
+  {
+   "id": "G003",
+   "name": "Rohan Sharma",
+   "familyId": "F-ramesh",
+   "keepApart": []
+  },
+  {
+   "id": "G004",
+   "name": "Uncle Suresh Sharma",
+   "familyId": "F-suresh",
+   "keepApart": [
+    "G001"
+   ]
+  },
+  {
+   "id": "G005",
+   "name": "Aunt Mala Sharma",
+   "familyId": "F-suresh",
+   "keepApart": []
+  },
+  {
+   "id": "G006",
+   "name": "Sia Sharma",
+   "familyId": "F-suresh",
+   "keepApart": []
+  },
+  {
+   "id": "G007",
+   "name": "Nikhil Sharma",
+   "familyId": "F001",
+   "keepApart": []
+  },
+  {
+   "id": "G008",
+   "name": "Rahul Sharma",
+   "familyId": "F001",
+   "keepApart": []
+  },
+  {
+   "id": "G009",
+   "name": "Ananya Menon",
+   "familyId": "F002",
+   "keepApart": []
+  },
+  {
+   "id": "G010",
+   "name": "Arjun Menon",
+   "familyId": "F002",
+   "keepApart": []
+  },
+  {
+   "id": "G011",
+   "name": "Sneha Menon",
+   "familyId": "F002",
+   "keepApart": []
+  },
+  {
+   "id": "G012",
+   "name": "Divya Menon",
+   "familyId": "F002",
+   "keepApart": []
+  },
+  {
+   "id": "G013",
+   "name": "Pooja Singh",
+   "familyId": "F003",
+   "keepApart": []
+  },
+  {
+   "id": "G014",
+   "name": "Kabir Singh",
+   "familyId": "F003",
+   "keepApart": []
+  },
+  {
+   "id": "G015",
+   "name": "Divya Gupta",
+   "familyId": "F004",
+   "keepApart": []
+  },
+  {
+   "id": "G016",
+   "name": "Nikhil Gupta",
+   "familyId": "F004",
+   "keepApart": []
+  },
+  {
+   "id": "G017",
+   "name": "Ananya Gupta",
+   "familyId": "F004",
+   "keepApart": []
+  },
+  {
+   "id": "G018",
+   "name": "Dada Kabir Nair",
+   "familyId": "F005",
+   "keepApart": [],
+   "grandparent": true
+  },
+  {
+   "id": "G019",
+   "name": "Dadi Divya Nair",
+   "familyId": "F005",
+   "keepApart": [],
+   "grandparent": true
+  },
+  {
+   "id": "G020",
+   "name": "Pooja Nair",
+   "familyId": "F005",
+   "keepApart": []
+  },
+  {
+   "id": "G021",
+   "name": "Karan Nair",
+   "familyId": "F005",
+   "keepApart": []
+  },
+  {
+   "id": "G022",
+   "name": "Meera Nair",
+   "familyId": "F005",
+   "keepApart": []
+  },
+  {
+   "id": "G023",
+   "name": "Riya Nair",
+   "familyId": "F005",
+   "keepApart": []
+  },
+  {
+   "id": "G024",
+   "name": "Nikhil Pillai",
+   "familyId": "F006",
+   "keepApart": []
+  },
+  {
+   "id": "G025",
+   "name": "Kavya Pillai",
+   "familyId": "F006",
+   "keepApart": []
+  },
+  {
+   "id": "G026",
+   "name": "Riya Pillai",
+   "familyId": "F006",
+   "keepApart": []
+  },
+  {
+   "id": "G027",
+   "name": "Isha Pillai",
+   "familyId": "F006",
+   "keepApart": []
+  },
+  {
+   "id": "G028",
+   "name": "Rohit Nair",
+   "familyId": "F007",
+   "keepApart": []
+  },
+  {
+   "id": "G029",
+   "name": "Neha Nair",
+   "familyId": "F007",
+   "keepApart": []
+  },
+  {
+   "id": "G030",
+   "name": "Karan Reddy",
+   "familyId": "F008",
+   "keepApart": []
+  }
+ ]
+}
