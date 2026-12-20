@@ -1,1 +1,67 @@
-
+{
+  "Comment": "Last-minute RSVP: load the saved plan, apply the change with minimal moves, repair if needed, save.",
+  "StartAt": "LoadPlan",
+  "States": {
+    "LoadPlan": {
+      "Type": "Task",
+      "Resource": "${LoadPlanFnArn}",
+      "ResultPath": "$",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "ValidateRsvp"
+    },
+    "ValidateRsvp": {
+      "Type": "Task",
+      "Resource": "${ValidateRsvpFnArn}",
+      "ResultPath": "$.validation",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "IsValidRsvp"
+    },
+    "IsValidRsvp": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.validation.ok", "BooleanEquals": true, "Next": "ApplyRsvp" }],
+      "Default": "InvalidRsvp"
+    },
+    "ApplyRsvp": {
+      "Type": "Task",
+      "Resource": "${ApplyRsvpFnArn}",
+      "ResultPath": "$.result",
+      "TimeoutSeconds": 60,
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "Reshape"
+    },
+    "Reshape": {
+      "Type": "Pass",
+      "Parameters": {
+        "planId.$": "$.planId",
+        "venue.$": "$.venue",
+        "guests.$": "$.result.guests",
+        "plan.$": "$.result.plan",
+        "moved.$": "$.result.moved"
+      },
+      "Next": "CheckViolations"
+    },
+    "CheckViolations": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.plan.violationCount", "NumericGreaterThan": 0, "Next": "RepairPlan" }],
+      "Default": "SavePlan"
+    },
+    "RepairPlan": {
+      "Type": "Task",
+      "Resource": "${RepairPlanFnArn}",
+      "ResultPath": "$.plan",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "SavePlan"
+    },
+    "SavePlan": {
+      "Type": "Task",
+      "Resource": "${SavePlanFnArn}",
+      "ResultPath": "$.saved",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "Done"
+    },
+    "Done": { "Type": "Succeed" },
+    "InvalidRsvp": { "Type": "Fail", "Error": "InvalidRsvp", "Cause": "The RSVP change failed validation." },
+    "WorkflowFailed": { "Type": "Fail", "Error": "WorkflowFailed", "Cause": "A task in the RSVP workflow failed." }
+  }
+}

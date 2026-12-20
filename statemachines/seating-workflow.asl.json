@@ -1,0 +1,52 @@
+{
+  "Comment": "Seat the guests: validate input, generate a plan, repair any hard-constraint violation, save.",
+  "StartAt": "ValidateInput",
+  "States": {
+    "ValidateInput": {
+      "Type": "Task",
+      "Resource": "${ValidateFnArn}",
+      "ResultPath": "$.validation",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "IsValid"
+    },
+    "IsValid": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.validation.ok", "BooleanEquals": true, "Next": "GeneratePlan" }],
+      "Default": "InvalidInput"
+    },
+    "GeneratePlan": {
+      "Type": "Task",
+      "Resource": "${GeneratePlanFnArn}",
+      "ResultPath": "$.plan",
+      "TimeoutSeconds": 60,
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "CheckViolations"
+    },
+    "CheckViolations": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.plan.violationCount", "NumericGreaterThan": 0, "Next": "RepairPlan" }],
+      "Default": "SavePlan"
+    },
+    "RepairPlan": {
+      "Type": "Task",
+      "Resource": "${RepairPlanFnArn}",
+      "ResultPath": "$.plan",
+      "TimeoutSeconds": 60,
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "SavePlan"
+    },
+    "SavePlan": {
+      "Type": "Task",
+      "Resource": "${SavePlanFnArn}",
+      "ResultPath": "$.saved",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "WorkflowFailed" }],
+      "Next": "Done"
+    },
+    "Done": { "Type": "Succeed" },
+    "InvalidInput": { "Type": "Fail", "Error": "InvalidInput", "Cause": "The venue or guest list failed validation." },
+    "WorkflowFailed": { "Type": "Fail", "Error": "WorkflowFailed", "Cause": "A task in the seating workflow failed." }
+  }
+}
