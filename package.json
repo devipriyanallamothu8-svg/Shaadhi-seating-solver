@@ -1,0 +1,15 @@
+{
+  "name": "shaadi-seating-solver",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Intelligent wedding seating (AWS Winter Hacks 2026)",
+  "scripts": {
+    "test": "node --test tests/solver.test.js tests/rsvp.test.js tests/validate.test.js tests/workflow.test.js",
+    "demo": "node tests/demo.js",
+    "build": "node scripts/build.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

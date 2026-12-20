@@ -1,0 +1,143 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Shaadi Seating Solver - Lambda, Step Functions (Express), DynamoDB, HTTP API. Frontend is hosted by Amplify.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    CodeUri: src/
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        PLANS_TABLE: !Ref PlansTable
+
+Resources:
+  PlansTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: planId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: planId
+          KeyType: HASH
+
+  ValidateFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.validate
+
+  GeneratePlanFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.generatePlan
+      Timeout: 60
+      MemorySize: 1024
+
+  RepairPlanFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.repairPlan
+
+  ValidateRsvpFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.validateRsvp
+
+  ApplyRsvpFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.applyRsvp
+
+  SavePlanFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.savePlan
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PlansTable
+
+  LoadPlanFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.loadPlan
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref PlansTable
+
+  SeatingWorkflow:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: EXPRESS
+      DefinitionUri: statemachines/seating-workflow.asl.json
+      DefinitionSubstitutions:
+        ValidateFnArn: !GetAtt ValidateFn.Arn
+        GeneratePlanFnArn: !GetAtt GeneratePlanFn.Arn
+        RepairPlanFnArn: !GetAtt RepairPlanFn.Arn
+        SavePlanFnArn: !GetAtt SavePlanFn.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ValidateFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref GeneratePlanFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref RepairPlanFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref SavePlanFn
+
+  RsvpWorkflow:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: EXPRESS
+      DefinitionUri: statemachines/rsvp-workflow.asl.json
+      DefinitionSubstitutions:
+        LoadPlanFnArn: !GetAtt LoadPlanFn.Arn
+        ValidateRsvpFnArn: !GetAtt ValidateRsvpFn.Arn
+        ApplyRsvpFnArn: !GetAtt ApplyRsvpFn.Arn
+        RepairPlanFnArn: !GetAtt RepairPlanFn.Arn
+        SavePlanFnArn: !GetAtt SavePlanFn.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref LoadPlanFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ValidateRsvpFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ApplyRsvpFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref RepairPlanFn
+        - LambdaInvokePolicy:
+            FunctionName: !Ref SavePlanFn
+
+  ApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/index.api
+      Environment:
+        Variables:
+          SEATING_WORKFLOW_ARN: !Ref SeatingWorkflow
+          RSVP_WORKFLOW_ARN: !Ref RsvpWorkflow
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: states:StartSyncExecution
+              Resource:
+                - !Ref SeatingWorkflow
+                - !Ref RsvpWorkflow
+      Events:
+        CreatePlan:
+          Type: HttpApi
+          Properties:
+            Path: /plans
+            Method: POST
+        Rsvp:
+          Type: HttpApi
+          Properties:
+            Path: /plans/{id}/rsvp
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Put this in frontend/config.js as SEATING_API_URL
+    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
